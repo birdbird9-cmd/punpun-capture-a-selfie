@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PalmShutter Web — Design System & Responsive Camera UI
+   Punpun capture a selfie — Design System & Responsive Camera UI
    ========================================================================== */
 
 :root {
@@ -856,10 +856,11 @@ input:focus-visible {
 
 .gate-title {
   margin: 0;
-  font-size: 28px;
+  font-size: clamp(23px, 6.2vw, 27px);
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.2;
+  line-height: 1.22;
+  text-wrap: balance;
 }
 
 .gate-subtitle {

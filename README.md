@@ -1,4 +1,4 @@
-# PalmShutter Web
+# Punpun capture a selfie
 
 เว็บแอปกล้องถ่ายรูปอัตโนมัติด้วยการแบมือ (Open Palm Auto-Shutter) ออกแบบให้ใช้งานได้ดีบน **iPhone Safari** และเบราว์เซอร์สมัยใหม่ทุกเครื่อง โดยไม่ต้องติดตั้ง Xcode หรือ Build แอป
 

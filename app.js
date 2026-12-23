@@ -798,7 +798,7 @@ function formatTimestamp(ms) {
 function makeFilename(photo) {
   const d = new Date(photo.createdAt);
   const pad = (n) => String(n).padStart(2, '0');
-  return `PalmShutter_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
+  return `Punpun_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
 }
 
 function renderGalleryState(animateThumb = false) {
@@ -926,7 +926,7 @@ async function shareCurrentPhoto() {
     try {
       await navigator.share({
         files: [file],
-        title: 'PalmShutter Photo'
+        title: 'Punpun capture a selfie'
       });
       return;
     } catch (err) {

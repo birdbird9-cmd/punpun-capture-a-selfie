@@ -1,6 +1,6 @@
 {
-  "name": "PalmShutter — ถ่ายรูปด้วยแบมือ",
-  "short_name": "PalmShutter",
+  "name": "Punpun capture a selfie",
+  "short_name": "Punpun",
   "description": "เว็บแอปกล้องถ่ายรูปอัตโนมัติด้วยการแบมือสำหรับ iPhone และทุกอุปกรณ์",
   "start_url": "./",
   "scope": "./",
