@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090a0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PalmShutter" />
+  <meta name="description" content="เว็บแอปกล้องถ่ายรูปอัตโนมัติด้วยการแบมือ สำหรับ iPhone และทุกเบราว์เซอร์ สลับกล้องหน้า/หลัง ตั้งเวลานับถอยหลัง แฟลช เสียงชัตเตอร์ และดูรูปล่าสุดได้ทันที" />
+
+  <title>PalmShutter — กล้องถ่ายรูปอัตโนมัติด้วยการแบมือ</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="app-shell" id="appShell">
+    <!-- Live Camera Stage -->
+    <section class="camera-stage" aria-label="หน้าจอกล้องถ่ายรูป">
+      <video id="cameraVideo" class="camera-video is-mirrored" autoplay playsinline muted></video>
+      <canvas id="handOverlay" class="hand-overlay" aria-hidden="true"></canvas>
+      <div class="frame-box" id="frameBox" aria-hidden="true">
+        <span class="frame-corner frame-corner--tl"></span>
+        <span class="frame-corner frame-corner--tr"></span>
+        <span class="frame-corner frame-corner--bl"></span>
+        <span class="frame-corner frame-corner--br"></span>
+        <div class="frame-grid" id="frameGrid">
+          <span class="grid-v1"></span>
+          <span class="grid-v2"></span>
+          <span class="grid-h1"></span>
+          <span class="grid-h2"></span>
+        </div>
+      </div>
+      <div class="camera-scrim camera-scrim--top" aria-hidden="true"></div>
+      <div class="camera-scrim camera-scrim--bottom" aria-hidden="true"></div>
+    </section>
+
+    <!-- Top Controls Bar -->
+    <header class="top-bar">
+      <div class="top-bar__group">
+        <button type="button" class="icon-btn" id="flashToggleBtn" aria-label="สลับโหมดแฟลช" title="โหมดแฟลช">
+          <svg id="flashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+          <span class="icon-btn__label" id="flashLabel">อัตโนมัติ</span>
+        </button>
+
+        <button type="button" class="icon-btn icon-btn--round" id="soundToggleBtn" aria-label="เปิดหรือปิดเสียง" title="เสียงชัตเตอร์และนับถอยหลัง">
+          <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6 9H2v6h4l5 4V5z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="soundIconOff" class="is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6 9H2v6h4l5 4V5z" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="top-bar__group">
+        <button type="button" class="icon-btn is-active" id="palmToggleBtn" aria-label="เปิดหรือปิดการตรวจจับแบมือ" title="ถ่ายอัตโนมัติเมื่อแบมือ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-4 0v4" />
+            <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+            <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+          </svg>
+          <span class="icon-btn__label" id="palmLabel">แบมือ</span>
+        </button>
+
+        <button type="button" class="icon-btn icon-btn--round" id="settingsOpenBtn" aria-label="เปิดการตั้งค่า" title="การตั้งค่า">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Status Pill -->
+    <div class="status-banner is-hidden" id="statusBanner" role="status" aria-live="polite">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">กำลังเตรียมระบบ...</span>
+    </div>
+
+    <!-- Hold Progress Indicator -->
+    <div class="hold-indicator" id="holdIndicator" aria-hidden="true">
+      <span id="holdLabel">แบมือค้างไว้</span>
+      <div class="hold-indicator__bar">
+        <div class="hold-indicator__fill" id="holdFill"></div>
+      </div>
+    </div>
+
+    <!-- Countdown Overlay -->
+    <div class="countdown-overlay" id="countdownOverlay" aria-live="assertive">
+      <div class="countdown-ring-wrap">
+        <svg class="countdown-ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="countdown-ring__track" cx="60" cy="60" r="54"></circle>
+          <circle class="countdown-ring__progress" id="countdownRingProgress" cx="60" cy="60" r="54"></circle>
+        </svg>
+        <div class="countdown-number" id="countdownNumber">3</div>
+      </div>
+      <button type="button" class="countdown-cancel-btn" id="countdownCancelBtn">ยกเลิกการถ่าย</button>
+    </div>
+
+    <!-- Bottom Controls Dock -->
+    <footer class="bottom-dock">
+      <div class="dock-pills">
+        <div class="timer-strip ratio-strip" role="radiogroup" aria-label="อัตราส่วนกรอบภาพ">
+          <button type="button" class="timer-chip ratio-chip is-selected" data-ratio="full">เต็ม</button>
+          <button type="button" class="timer-chip ratio-chip" data-ratio="4:3">4:3</button>
+          <button type="button" class="timer-chip ratio-chip" data-ratio="1:1">1:1</button>
+          <button type="button" class="timer-chip ratio-chip" data-ratio="16:9">16:9</button>
+        </div>
+
+        <div class="timer-strip" role="radiogroup" aria-label="เวลานับถอยหลัง">
+          <button type="button" class="timer-chip" data-countdown="0">ทันที</button>
+          <button type="button" class="timer-chip" data-countdown="2">2 วิ</button>
+          <button type="button" class="timer-chip is-selected" data-countdown="3">3 วิ</button>
+          <button type="button" class="timer-chip" data-countdown="5">5 วิ</button>
+          <button type="button" class="timer-chip" data-countdown="10">10 วิ</button>
+        </div>
+      </div>
+
+      <div class="shutter-row">
+        <button type="button" class="gallery-thumb-btn" id="galleryOpenBtn" aria-label="ดูรูปที่เพิ่งถ่าย" title="รูปที่เพิ่งถ่าย">
+          <img id="galleryThumbImg" class="gallery-thumb-btn__img is-hidden" alt="ภาพล่าสุด" />
+          <svg id="galleryThumbPlaceholder" class="gallery-thumb-btn__placeholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="m21 15-5-5L5 21" />
+          </svg>
+          <span class="gallery-thumb-btn__badge is-hidden" id="galleryCountBadge">0</span>
+        </button>
+
+        <button type="button" class="shutter-btn" id="shutterBtn" aria-label="ถ่ายรูป"></button>
+
+        <button type="button" class="flip-btn" id="flipCameraBtn" aria-label="สลับกล้องหน้าหรือหลัง" title="สลับกล้องหน้า/หลัง">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+            <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="m18 22-3-3 3-3" />
+            <path d="m6 2 3 3-3 3" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Start / Permission Gate -->
+    <section class="gate-overlay" id="gateOverlay" aria-label="เริ่มต้นใช้งาน PalmShutter">
+      <div class="gate-card">
+        <img src="./icons/apple-touch-icon.png" alt="PalmShutter" class="gate-icon" />
+        <h1 class="gate-title">PalmShutter</h1>
+        <p class="gate-subtitle">ยกมือแบค้างไว้ กล้องจะนับถอยหลังและถ่ายรูปให้อัตโนมัติทันทีในเบราว์เซอร์</p>
+
+        <div class="gate-features" aria-label="ความสามารถหลัก">
+          <div class="gate-feature-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 11V6a2 2 0 0 0-4 0v4" />
+              <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+              <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+            </svg>
+            <span>แบมือค้างถ่ายอัตโนมัติ ตั้งเวลาได้</span>
+          </div>
+          <div class="gate-feature-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+              <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>สลับกล้องหน้า/หลัง พร้อมแฟลชหน้าจอ</span>
+          </div>
+          <div class="gate-feature-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="m21 15-5-5L5 21" />
+            </svg>
+            <span>เสียงชัตเตอร์ + แกลเลอรีแชร์ลง Photos</span>
+          </div>
+        </div>
+
+        <div class="gate-error is-hidden" id="gateError" role="alert"></div>
+
+        <button type="button" class="primary-cta" id="startCameraBtn">
+          <span>เปิดกล้องเริ่มใช้งาน</span>
+        </button>
+
+        <p class="gate-note">ประมวลผล AI บนเครื่องของคุณ 100% รูปและภาพจากกล้องไม่ถูกส่งไปเซิร์ฟเวอร์ใดๆ</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Bottom Sheet -->
+  <div class="sheet-backdrop" id="settingsBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <div class="sheet__header">
+        <h2 class="sheet__title" id="settingsTitle">การตั้งค่ากล้อง</h2>
+        <button type="button" class="sheet__close" id="settingsCloseBtn" aria-label="ปิดการตั้งค่า">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet__body">
+        <!-- Timer & Hold -->
+        <div class="settings-group">
+          <h3 class="settings-group__label">การจับจังหวะแบมือ</h3>
+          <div class="settings-list">
+            <div class="setting-row setting-row--stacked">
+              <div class="setting-row__head">
+                <div class="setting-row__text">
+                  <span class="setting-row__title">นับถอยหลังหลังแบมือ</span>
+                  <span class="setting-row__desc">เวลาให้จัดท่าก่อนชัตเตอร์ทำงาน</span>
+                </div>
+                <span class="setting-value" id="settingCountdownVal">3 วินาที</span>
+              </div>
+              <input type="range" class="slider" id="settingCountdown" min="0" max="10" step="1" value="3" />
+            </div>
+
+            <div class="setting-row setting-row--stacked">
+              <div class="setting-row__head">
+                <div class="setting-row__text">
+                  <span class="setting-row__title">แบมือค้างก่อนเริ่มนับ</span>
+                  <span class="setting-row__desc">ช่วยป้องกันการถ่ายพลาดเวลาโบกมือผ่าน</span>
+                </div>
+                <span class="setting-value" id="settingHoldVal">0.7 วินาที</span>
+              </div>
+              <input type="range" class="slider" id="settingHold" min="0.3" max="2.0" step="0.1" value="0.7" />
+            </div>
+
+            <div class="setting-row setting-row--stacked">
+              <div class="setting-row__head">
+                <div class="setting-row__text">
+                  <span class="setting-row__title">พักก่อนถ่ายซ้ำ (Cooldown)</span>
+                  <span class="setting-row__desc">หน่วงเวลาหลังถ่ายเสร็จเพื่อกันถ่ายรัว</span>
+                </div>
+                <span class="setting-value" id="settingCooldownVal">2.5 วินาที</span>
+              </div>
+              <input type="range" class="slider" id="settingCooldown" min="1.0" max="6.0" step="0.5" value="2.5" />
+            </div>
+
+            <div class="setting-row setting-row--stacked">
+              <div class="setting-row__text">
+                <span class="setting-row__title">ความไวการตรวจจับแบมือ</span>
+              </div>
+              <div class="segmented" id="sensitivitySegment" role="radiogroup" aria-label="ความไวการตรวจจับ">
+                <button type="button" class="segmented__btn" data-sensitivity="relaxed">ไวขึ้น</button>
+                <button type="button" class="segmented__btn is-selected" data-sensitivity="normal">ปกติ</button>
+                <button type="button" class="segmented__btn" data-sensitivity="strict">เข้มงวด</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flash & Audio -->
+        <div class="settings-group">
+          <h3 class="settings-group__label">แฟลชและเสียง</h3>
+          <div class="settings-list">
+            <div class="setting-row setting-row--stacked">
+              <div class="setting-row__text">
+                <span class="setting-row__title">โหมดไฟแฟลช</span>
+                <span class="setting-row__desc">กล้องหน้าใช้แสงหน้าจอสว่างขาว / กล้องหลังใช้ไฟแฟลชเครื่อง (ถ้ารองรับ)</span>
+              </div>
+              <div class="segmented" id="flashSegment" role="radiogroup" aria-label="โหมดไฟแฟลช">
+                <button type="button" class="segmented__btn" data-flash="off">ปิด</button>
+                <button type="button" class="segmented__btn is-selected" data-flash="auto">อัตโนมัติ</button>
+                <button type="button" class="segmented__btn" data-flash="on">เปิด</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <span class="setting-row__title">เสียงชัตเตอร์</span>
+                <span class="setting-row__desc">เล่นเสียงคลิกตอนถ่ายรูป</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingShutterSound" checked />
+                <span class="switch__track"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <span class="setting-row__title">เสียงนับถอยหลัง</span>
+                <span class="setting-row__desc">เสียงเตือน 3-2-1 และตอนตรวจจับมือติด</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingCountdownSound" checked />
+                <span class="switch__track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Framing & Ratio -->
+        <div class="settings-group">
+          <h3 class="settings-group__label">กรอบภาพและอัตราส่วน</h3>
+          <div class="settings-list">
+            <div class="setting-row setting-row--stacked">
+              <div class="setting-row__text">
+                <span class="setting-row__title">อัตราส่วนกรอบภาพ</span>
+                <span class="setting-row__desc">ครอปภาพจริงตามกรอบที่เห็นบนหน้าจอ</span>
+              </div>
+              <div class="segmented" id="ratioSegment" role="radiogroup" aria-label="อัตราส่วนกรอบภาพ">
+                <button type="button" class="segmented__btn is-selected" data-ratio="full">เต็ม</button>
+                <button type="button" class="segmented__btn" data-ratio="4:3">4:3</button>
+                <button type="button" class="segmented__btn" data-ratio="1:1">1:1</button>
+                <button type="button" class="segmented__btn" data-ratio="16:9">16:9</button>
+              </div>
+            </div>
+
+            <div class="setting-row setting-row--stacked">
+              <div class="setting-row__text">
+                <span class="setting-row__title">แนวกรอบ (สำหรับ 4:3 และ 16:9)</span>
+                <span class="setting-row__desc">อัตโนมัติจะสลับตามแนวตั้ง/แนวนอนของหน้าจอแบบกล้อง iPhone</span>
+              </div>
+              <div class="segmented" id="orientationSegment" role="radiogroup" aria-label="แนวกรอบภาพ">
+                <button type="button" class="segmented__btn is-selected" data-orientation="auto">อัตโนมัติ</button>
+                <button type="button" class="segmented__btn" data-orientation="portrait">แนวตั้ง</button>
+                <button type="button" class="segmented__btn" data-orientation="landscape">แนวนอน</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <span class="setting-row__title">เส้นกริดจุดตัดเก้าช่อง (3×3)</span>
+                <span class="setting-row__desc">ช่วยจัดองค์ประกอบภาพในกรอบ</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingShowGrid" />
+                <span class="switch__track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Camera & Overlay -->
+        <div class="settings-group">
+          <h3 class="settings-group__label">กล้องและการแสดงผล</h3>
+          <div class="settings-list">
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <span class="setting-row__title">แสดงโครงกระดูกมือ</span>
+                <span class="setting-row__desc">แสดงเส้นและวงแหวนนับเวลาค้างบนฝ่ามือ</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingShowOverlay" checked />
+                <span class="switch__track"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <span class="setting-row__title">กลับด้านรูปกล้องหน้า (Mirror)</span>
+                <span class="setting-row__desc">บันทึกรูปเซลฟี่เหมือนที่เห็นบนหน้าจอ</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingMirrorFront" checked />
+                <span class="switch__track"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <span class="setting-row__title">เปิดแอปด้วยกล้องหน้าเสมอ</span>
+                <span class="setting-row__desc">หากปิดไว้จะจำกล้องล่าสุดที่เลือก</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingStartFront" checked />
+                <span class="switch__track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gallery Bottom Sheet -->
+  <div class="sheet-backdrop" id="galleryBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <div class="sheet__header">
+        <h2 class="sheet__title" id="galleryTitle">รูปที่เพิ่งถ่าย</h2>
+        <button type="button" class="sheet__close" id="galleryCloseBtn" aria-label="ปิดแกลเลอรี">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="sheet__body">
+        <div class="gallery-toolbar is-hidden" id="galleryToolbar">
+          <span id="gallerySummaryText">0 รูป (เก็บไว้ในเบราว์เซอร์เครื่องนี้)</span>
+          <button type="button" class="text-action-btn text-action-btn--danger" id="galleryClearBtn">ล้างทั้งหมด</button>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+
+        <div class="gallery-empty" id="galleryEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="m21 15-5-5L5 21" />
+          </svg>
+          <p>ยังไม่มีรูปที่ถ่าย ลองแบมือหรือกดปุ่มชัตเตอร์ดูได้เลย</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Lightbox Viewer -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="ดูรูปภาพขนาดเต็ม">
+    <div class="lightbox__top">
+      <button type="button" class="icon-btn icon-btn--round" id="lightboxCloseBtn" aria-label="ปิดดูรูป">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div class="lightbox__meta">
+        <span class="lightbox__title" id="lightboxTitle">1 / 1</span>
+        <span class="lightbox__sub" id="lightboxSub">-</span>
+      </div>
+
+      <button type="button" class="icon-btn icon-btn--round" id="lightboxDeleteBtn" aria-label="ลบรูปนี้" title="ลบรูปนี้">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6" />
+          <path d="M14 11v6" />
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="lightbox__stage">
+      <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightboxPrevBtn" aria-label="รูปก่อนหน้า">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+
+      <img id="lightboxImg" class="lightbox__img" alt="รูปที่ถ่าย" />
+
+      <button type="button" class="lightbox__nav lightbox__nav--next" id="lightboxNextBtn" aria-label="รูปถัดไป">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="lightbox__bottom">
+      <button type="button" class="lightbox-action lightbox-action--primary" id="lightboxShareBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+          <polyline points="16 6 12 2 8 6" />
+          <line x1="12" y1="2" x2="12" y2="15" />
+        </svg>
+        <span>แชร์ / บันทึก</span>
+      </button>
+
+      <button type="button" class="lightbox-action" id="lightboxDownloadBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>ดาวน์โหลด</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Flash & Toast Feedback -->
+  <div class="flash-overlay" id="flashOverlay" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
